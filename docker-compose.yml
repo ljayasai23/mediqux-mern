@@ -1,0 +1,72 @@
+---
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: mediqux_mongo
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - mediqux_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ghcr.io/dmjoh/mediqux/mediqux-backend:${IMAGE_TAG}
+    container_name: mediqux_backend
+    environment:
+      NODE_ENV: production
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/mediqux_db}
+      JWT_SECRET: ${JWT_SECRET}
+      MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10MB}
+      UPLOAD_PATH: ${UPLOAD_PATH:-/app/uploads}
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+    ports:
+      - "${BACKEND_DOCKER_PORT:-3000}:3000"
+    volumes:
+      - mediqux_uploads:/app/uploads
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - mediqux_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (res) => process.exit(res.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    image: ghcr.io/dmjoh/mediqux/mediqux-frontend:${IMAGE_TAG}
+    container_name: mediqux_frontend
+    environment:
+      MEDIQUX_API_URL: ${BACKEND_URL:-http://localhost:3000/api}
+    ports:
+      - "${FRONTEND_DOCKER_PORT:-8080}:80"
+    depends_on:
+      - backend
+    networks:
+      - mediqux_network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  mongo_data:
+    driver: local
+  mediqux_uploads:
+    driver: local
+
+networks:
+  mediqux_network:
+    name: mediqux_network
+    driver: bridge

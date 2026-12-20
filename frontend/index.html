@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mediqux - Medical Management System</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIHZpZXdCb3g9IjAgMCAzMiAzMiIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KICA8cmVjdCB3aWR0aD0iMzIiIGhlaWdodD0iMzIiIGZpbGw9IiMwZDZlZmQiIHJ4PSI0Ii8+CiAgPHBhdGggZD0iTTE2IDI0Yy0yIDAtOC00LTgtMTAgMC0zIDIuNS01IDUtNSAxLjUgMCAyLjUgMC41IDMgMS41IDAuNS0xIDEuNS0xLjUgMy0xLjUgMi41IDAgNSAyIDUgNSAwIDYtNiAxMC04IDEweiIgZmlsbD0id2hpdGUiLz4KICA8cGF0aCBkPSJNOCAxNmgzbDItNCAyIDggMi00aDMiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMS41IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPC9zdmc+"
+    />
+    <script>
+      (function () {
+        const savedTheme = localStorage.getItem('mediqux-theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme === 'dark' ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
